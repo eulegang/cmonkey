@@ -1,4 +1,3 @@
-
 #include "gmock/gmock.h"
 #include <arcana.h>
 #include <mfile.h>
@@ -11,8 +10,8 @@
 
 #define token(T) (arcana_token_type) monkey_token::T
 
-TEST(tokenize, example_slices) {
-  mfile file{"examples/intro.mk"};
+TEST(tokenize, comments_slices) {
+  mfile file{"examples/comments.mk"};
   std::string_view sv = file;
 
   arcana_tokens_options opts = {
@@ -33,6 +32,25 @@ TEST(tokenize, example_slices) {
                                      "(", "x", ",", "y", ")", "{", "x", "+",
                                      "y", ";", "}", ";", "let", "result", "=",
                                      "add", "(", "five", ",", "ten", ")", ";"));
+
+  arcana_tokens_deinit(tokens);
+}
+
+TEST(tokenize, comments_token_types) {
+  mfile file{"examples/intro.mk"};
+  std::string_view sv = file;
+
+  arcana_tokens_options opts = {
+      .content = {.data = sv.data(), .len = sv.length()},
+      .tokenizer = monkey_tokenizer,
+  };
+
+  arcana_tokens_error err;
+
+  arcana_tokens *tokens = arcana_tokens_init(opts, &err);
+
+  ASSERT_NE(tokens, nullptr)
+      << std::format("position {} {}", err.pos, sv.substr(err.pos));
 
   EXPECT_THAT(testing::arcana_token_types(tokens),
               ::testing::ElementsAre(

@@ -29,7 +29,8 @@ add_executable(
   unit 
   src/token.cpp
 
-  tests/tokenize.cpp
+  tests/intro.cpp
+  tests/comments.cpp
   tests/utils.cpp
 )
 

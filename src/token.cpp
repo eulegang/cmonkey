@@ -12,6 +12,33 @@ bool monkey_is_ident(char ch) {
 
 bool monkey_is_integer(char ch) { return ('0' <= ch && ch <= '9'); }
 
+bool monkey_not_newline(char ch) { return ch != '\n'; }
+
+bool monkey_end_block_comment(void *st, char ch) {
+  uint32_t *state = (uint32_t *)st;
+
+  if (*state == 2) {
+    return false;
+  }
+
+  switch (ch) {
+  case '/': {
+    if (*state == 1) {
+      *state = 2;
+    }
+  } break;
+
+  case '*':
+    *state = 1;
+    break;
+
+  default:
+    *state = 0;
+  }
+
+  return true;
+}
+
 #define token(T) (arcana_token_type) monkey_token::T
 ssize_t monkey_tokenizer(size_t cur, arcana_slice content,
                          arcana_token_type *token_type) {
@@ -40,6 +67,18 @@ ssize_t monkey_tokenizer(size_t cur, arcana_slice content,
     *token_type = token(integer);
 
     return arcana_util_take_while(window, monkey_is_integer);
+
+  case '/': {
+    if (window.len > 1 && window.data[1] == '/') {
+      return -arcana_util_take_while(window, monkey_not_newline);
+    }
+
+    uint32_t state;
+    if (window.len > 1 && window.data[1] == '*') {
+      return -arcana_util_take_stateful(window, &state,
+                                        monkey_end_block_comment);
+    }
+  } break;
 
   case '=':
     *token_type = token(assign);
