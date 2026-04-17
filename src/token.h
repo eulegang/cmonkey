@@ -1,12 +1,26 @@
 #pragma once
 
-#include "langtk.h"
-#include <cstdint>
+#include "arcana.h"
 
-enum class monkey_token : uint64_t { let };
+enum class monkey_token : arcana_token_type {
+  ident,
 
-class monkey_tokenizer : public langtk::tokenizer<monkey_token> {
-public:
-  langtk::token_result tokenize(langtk::token_buffer &,
-                                monkey_token *) override;
+  integer,
+
+  assign,
+  plus,
+  comma,
+  semi,
+
+  lparen,
+  rparen,
+  lbrace,
+  rbrace,
+
+  function,
+  let,
 };
+
+ssize_t monkey_tokenizer(size_t, arcana_slice, arcana_token_type *);
+
+arcana_token_table_t *monkey_token_table();

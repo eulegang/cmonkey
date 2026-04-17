@@ -3,7 +3,6 @@
 #include <cmdr.h>
 #include <mfile.h>
 
-#include "langtk.h"
 #include "token.h"
 
 int main(int argc, const char **argv) {
@@ -22,10 +21,15 @@ int main(int argc, const char **argv) {
   const char *filename = set.get<const char *>(file_opt);
 
   mfile file{filename};
-  monkey_tokenizer tok_monkey;
 
-  langtk::tokens<monkey_token> tokens{file, tok_monkey, 16};
+  arcana_tokens_t *tokens = arcana_tokens_init(
+      {
+          .content = {},
+          .tokenizer = monkey_tokenizer,
+      },
+      nullptr);
 
+  (void)tokens;
   if (set.get<bool>(tokenize_opt)) {
     return 0;
   }

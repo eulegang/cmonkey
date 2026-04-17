@@ -1,10 +1,111 @@
+#include <arcana.h>
+
 #include "token.h"
-#include "langtk.h"
 
-langtk::token_result monkey_tokenizer::tokenize(langtk::token_buffer &buf,
-                                                monkey_token *token) {
+bool monkey_is_space(char ch) {
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r';
+}
 
-  (void)buf;
-  (void)token;
-  return langtk::token_result::done;
+bool monkey_is_ident(char ch) {
+  return ('a' <= ch && ch <= 'z') || ('A' <= ch && ch <= 'Z');
+}
+
+bool monkey_is_integer(char ch) { return ('0' <= ch && ch <= '9'); }
+
+#define token(T) (arcana_token_type) monkey_token::T
+ssize_t monkey_tokenizer(size_t cur, arcana_slice content,
+                         arcana_token_type *token_type) {
+
+  arcana_slice window = arcana_slice_advance(content, cur);
+  char ch = content.data[cur];
+  ssize_t inc = 0;
+
+  switch (ch) {
+  case ' ':
+  case '\t':
+  case '\n':
+  case '\r':
+    return -arcana_util_take_while(window, monkey_is_space);
+
+  case '0':
+  case '1':
+  case '2':
+  case '3':
+  case '4':
+  case '5':
+  case '6':
+  case '7':
+  case '8':
+  case '9':
+    *token_type = token(integer);
+
+    return arcana_util_take_while(window, monkey_is_integer);
+
+  case '=':
+    *token_type = token(assign);
+    return 1;
+  case '+':
+    *token_type = token(plus);
+    return 1;
+  case ',':
+    *token_type = token(comma);
+    return 1;
+  case ';':
+    *token_type = token(semi);
+    return 1;
+
+  case '(':
+    *token_type = token(lparen);
+    return 1;
+  case ')':
+    *token_type = token(rparen);
+    return 1;
+  case '{':
+    *token_type = token(lbrace);
+    return 1;
+  case '}':
+    *token_type = token(rbrace);
+    return 1;
+
+  case 'f':
+    *token_type = token(function);
+    if ((inc = arcana_util_keyword(window, "fn")))
+      return inc;
+    break;
+
+  case 'l':
+    *token_type = token(let);
+    if ((inc = arcana_util_keyword(window, "let")))
+      return inc;
+    break;
+  }
+
+  if (('a' <= ch && ch <= 'z') || ('A' <= ch && ch <= 'Z')) {
+    *token_type = token(ident);
+    return arcana_util_take_while(window, monkey_is_ident);
+  }
+
+  return 0;
+}
+
+arcana_token_table_t *monkey_token_table() {
+  static arcana_token_table_t *table = nullptr;
+  if (!table) {
+    table = arcana_token_table_init();
+
+    arcana_token_table_push(&table, "ident");
+    arcana_token_table_push(&table, "integer");
+    arcana_token_table_push(&table, "assign");
+    arcana_token_table_push(&table, "plus");
+    arcana_token_table_push(&table, "comma");
+    arcana_token_table_push(&table, "semi");
+    arcana_token_table_push(&table, "lparen");
+    arcana_token_table_push(&table, "rparen");
+    arcana_token_table_push(&table, "lbrace");
+    arcana_token_table_push(&table, "rbrace");
+    arcana_token_table_push(&table, "function");
+    arcana_token_table_push(&table, "let");
+  }
+
+  return table;
 }
