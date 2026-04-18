@@ -1,6 +1,7 @@
 #include "utils.h"
 #include "token.h"
 #include <arcana.h>
+#include <iostream>
 
 std::vector<std::string_view> testing::arcana_slices(arcana_tokens_t *tokens) {
   std::vector<std::string_view> res;
@@ -16,25 +17,29 @@ std::vector<std::string_view> testing::arcana_slices(arcana_tokens_t *tokens) {
   return res;
 }
 
-std::vector<arcana_token_type>
-testing::arcana_token_types(arcana_tokens_t *tokens) {
-  std::vector<arcana_token_type> res;
+std::vector<monkey_token> testing::arcana_token_types(arcana_tokens_t *tokens) {
+  std::vector<monkey_token> res;
 
   size_t len = arcana_tokens_len(tokens);
   arcana_token *base = arcana_tokens_data(tokens);
 
   for (size_t i = 0; i < len; i++) {
 
-    res.push_back(base[i].type);
+    res.push_back((monkey_token)base[i].type);
   }
 
   return res;
 }
 
-std::ostream &operator<<(std::ostream &os,
-                         const arcana_token_type &token_type) {
+std::ostream &operator<<(std::ostream &os, const monkey_token &token_type) {
   arcana_token_table_t *table = monkey_token_table();
-  std::string_view name = arcana_token_table_data(table)[token_type];
+  const char *name =
+      arcana_token_table_data(table)[(arcana_token_type)token_type];
 
   return os << name;
 }
+
+// bool operator==(const monkey_token &a, const monkey_token &b) {
+//
+//   return (uint16_t)a == (uint16_t)b;
+// }

@@ -1,6 +1,3 @@
-
-
-#include "gmock/gmock.h"
 #include <arcana.h>
 #include <mfile.h>
 
@@ -10,7 +7,7 @@
 #include "token.h"
 #include "utils.h"
 
-#define token(T) (arcana_token_type) monkey_token::T
+#define token(T) monkey_token::T
 
 TEST(tokenize, example_slices) {
   mfile file{"examples/intro.mk"};

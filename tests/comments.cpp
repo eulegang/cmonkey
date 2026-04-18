@@ -8,7 +8,7 @@
 #include "token.h"
 #include "utils.h"
 
-#define token(T) (arcana_token_type) monkey_token::T
+#define token(T) monkey_token::T
 
 TEST(tokenize, comments_slices) {
   mfile file{"examples/comments.mk"};

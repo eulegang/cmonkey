@@ -1,12 +1,14 @@
 #pragma once
 
+#include "token.h"
 #include <arcana.h>
 #include <string_view>
 #include <vector>
 
-std::ostream &operator<<(std::ostream &, const arcana_token_type &);
+std::ostream &operator<<(std::ostream &, const monkey_token &);
+// bool operator==(const monkey_token &, const monkey_token &);
 
 namespace testing {
 std::vector<std::string_view> arcana_slices(arcana_tokens_t *);
-std::vector<arcana_token_type> arcana_token_types(arcana_tokens_t *);
+std::vector<monkey_token> arcana_token_types(arcana_tokens_t *);
 } // namespace testing

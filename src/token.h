@@ -11,6 +11,17 @@ enum class monkey_token : arcana_token_type {
   plus,
   comma,
   semi,
+  bang,
+  minus,
+  div,
+  mult,
+  eq,
+  ne,
+
+  lt,
+  le,
+  gt,
+  ge,
 
   lparen,
   rparen,
@@ -19,6 +30,12 @@ enum class monkey_token : arcana_token_type {
 
   function,
   let,
+  cond,      // if
+  otherwise, // else
+  ret,
+
+  bool_t,
+  bool_f,
 };
 
 ssize_t monkey_tokenizer(size_t, arcana_slice, arcana_token_type *);

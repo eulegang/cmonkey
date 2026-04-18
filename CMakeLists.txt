@@ -31,6 +31,7 @@ add_executable(
 
   tests/intro.cpp
   tests/comments.cpp
+  tests/example.2.cpp
   tests/utils.cpp
 )
 

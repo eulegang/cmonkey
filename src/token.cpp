@@ -78,19 +78,63 @@ ssize_t monkey_tokenizer(size_t cur, arcana_slice content,
       return -arcana_util_take_stateful(window, &state,
                                         monkey_end_block_comment);
     }
-  } break;
+
+    *token_type = token(div);
+    return 1;
+  }
 
   case '=':
+    if ((inc = arcana_util_keyword(window, "=="))) {
+      *token_type = token(eq);
+      return inc;
+    }
+
     *token_type = token(assign);
     return 1;
+
+  case '!':
+    if ((inc = arcana_util_keyword(window, "!="))) {
+      *token_type = token(ne);
+      return inc;
+    }
+
+    *token_type = token(bang);
+    return 1;
+
   case '+':
     *token_type = token(plus);
     return 1;
+  case '-':
+    *token_type = token(minus);
+    return 1;
+
+  case '*':
+    *token_type = token(mult);
+    return 1;
+
   case ',':
     *token_type = token(comma);
     return 1;
   case ';':
     *token_type = token(semi);
+    return 1;
+
+  case '<':
+    if ((inc = arcana_util_keyword(window, "<="))) {
+      *token_type = token(le);
+      return inc;
+    }
+
+    *token_type = token(lt);
+    return 1;
+
+  case '>':
+    if ((inc = arcana_util_keyword(window, ">="))) {
+      *token_type = token(ge);
+      return inc;
+    }
+
+    *token_type = token(gt);
     return 1;
 
   case '(':
@@ -106,15 +150,48 @@ ssize_t monkey_tokenizer(size_t cur, arcana_slice content,
     *token_type = token(rbrace);
     return 1;
 
-  case 'f':
-    *token_type = token(function);
-    if ((inc = arcana_util_keyword(window, "fn")))
+  case 'e':
+    if ((inc = arcana_util_keyword(window, "else"))) {
+      *token_type = token(otherwise);
       return inc;
+    }
+    break;
+
+  case 'f':
+    if ((inc = arcana_util_keyword(window, "fn"))) {
+      *token_type = token(function);
+      return inc;
+    }
+
+    if ((inc = arcana_util_keyword(window, "false"))) {
+      *token_type = token(bool_f);
+      return inc;
+    }
+    break;
+
+  case 't':
+    if ((inc = arcana_util_keyword(window, "true"))) {
+      *token_type = token(bool_t);
+      return inc;
+    }
+
     break;
 
   case 'l':
     *token_type = token(let);
     if ((inc = arcana_util_keyword(window, "let")))
+      return inc;
+    break;
+
+  case 'i':
+    *token_type = token(cond);
+    if ((inc = arcana_util_keyword(window, "if")))
+      return inc;
+
+    break;
+  case 'r':
+    *token_type = token(ret);
+    if ((inc = arcana_util_keyword(window, "return")))
       return inc;
     break;
   }
@@ -138,12 +215,27 @@ arcana_token_table_t *monkey_token_table() {
     arcana_token_table_push(&table, "plus");
     arcana_token_table_push(&table, "comma");
     arcana_token_table_push(&table, "semi");
+    arcana_token_table_push(&table, "bang");
+    arcana_token_table_push(&table, "minus");
+    arcana_token_table_push(&table, "div");
+    arcana_token_table_push(&table, "mult");
+    arcana_token_table_push(&table, "eq");
+    arcana_token_table_push(&table, "ne");
+    arcana_token_table_push(&table, "lt");
+    arcana_token_table_push(&table, "le");
+    arcana_token_table_push(&table, "gt");
+    arcana_token_table_push(&table, "ge");
     arcana_token_table_push(&table, "lparen");
     arcana_token_table_push(&table, "rparen");
     arcana_token_table_push(&table, "lbrace");
     arcana_token_table_push(&table, "rbrace");
     arcana_token_table_push(&table, "function");
     arcana_token_table_push(&table, "let");
+    arcana_token_table_push(&table, "cond");
+    arcana_token_table_push(&table, "otherwise");
+    arcana_token_table_push(&table, "ret");
+    arcana_token_table_push(&table, "bool_t");
+    arcana_token_table_push(&table, "bool_f");
   }
 
   return table;
